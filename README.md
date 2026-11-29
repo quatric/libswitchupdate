@@ -75,3 +75,11 @@ place.
 `make -f tests/Makefile.host && ./build/host_test` runs the version, asset
 selection and unpack tests on a desktop. `build/host_check <owner> <repo>
 <version>` runs the full network path against GitHub.
+
+
+---
+
+## Contact
+
+- Email: quatricsoftware@gmail.com
+- Discord: https://discord.gg/GDsUqK498S
