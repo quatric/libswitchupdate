@@ -24,10 +24,19 @@ int nxupdate_sys_thread(void *(*fn)(void *))
     return r == 0 ? 0 : -1;
 }
 
-unsigned long long nxupdate_sys_ms(void) { return armTicksToNs(armGetSystemTick()) / 1000000ULL; }
-void nxupdate_sys_sleep_ms(int ms) { svcSleepThread((s64)ms * 1000000); }
+unsigned long long nxupdate_sys_ms(void)
+{
+    return armTicksToNs(armGetSystemTick()) / 1000000ULL;
+}
+void nxupdate_sys_sleep_ms(int ms)
+{
+    svcSleepThread((s64)ms * 1000000);
+}
 
-mbedtls_ms_time_t mbedtls_ms_time(void) { return (mbedtls_ms_time_t)nxupdate_sys_ms(); }
+mbedtls_ms_time_t mbedtls_ms_time(void)
+{
+    return (mbedtls_ms_time_t)nxupdate_sys_ms();
+}
 
 /* ── Network ─────────────────────────────────────────────────────────────── */
 
@@ -83,4 +92,7 @@ int nxupdate_sys_release_file(const char *path)
     return -1;
 }
 
-const char *nxupdate_sys_sd_root(void) { return "sdmc:/"; }
+const char *nxupdate_sys_sd_root(void)
+{
+    return "sdmc:/";
+}

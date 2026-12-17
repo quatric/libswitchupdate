@@ -26,20 +26,20 @@ extern "C" {
 #endif
 
 typedef enum {
-    NXUPDATE_IDLE = 0,     /* NXUPDATE_Start not called yet */
-    NXUPDATE_CHECKING,     /* thread running */
-    NXUPDATE_UP_TO_DATE,   /* no release newer than the running version */
-    NXUPDATE_AVAILABLE,    /* NXUPDATE_Latest() is newer */
-    NXUPDATE_FAILED,       /* no network, TLS or HTTP error, bad reply */
-    NXUPDATE_CANCELLED,    /* NXUPDATE_Cancel was called */
+    NXUPDATE_IDLE = 0,   /* NXUPDATE_Start not called yet */
+    NXUPDATE_CHECKING,   /* thread running */
+    NXUPDATE_UP_TO_DATE, /* no release newer than the running version */
+    NXUPDATE_AVAILABLE,  /* NXUPDATE_Latest() is newer */
+    NXUPDATE_FAILED,     /* no network, TLS or HTTP error, bad reply */
+    NXUPDATE_CANCELLED,  /* NXUPDATE_Cancel was called */
 } nxupdate_state;
 
 typedef enum {
     NXUPDATE_INSTALL_IDLE = 0,
     NXUPDATE_INSTALL_DOWNLOADING,
-    NXUPDATE_INSTALL_EXTRACTING,  /* unpacking the zip */
-    NXUPDATE_INSTALL_DONE,        /* the new version is in place */
-    NXUPDATE_INSTALL_FAILED,      /* see NXUPDATE_InstallError(); the old copy is untouched */
+    NXUPDATE_INSTALL_EXTRACTING, /* unpacking the zip */
+    NXUPDATE_INSTALL_DONE,       /* the new version is in place */
+    NXUPDATE_INSTALL_FAILED,     /* see NXUPDATE_InstallError(); the old copy is untouched */
 } nxupdate_install_state;
 
 /* Start a background check of github.com/<owner>/<repo>/releases against
@@ -103,11 +103,11 @@ const char *NXUPDATE_InstallDir(void);
  * the app the way it normally exits. */
 enum { NXUPDATE_POPUP_CLOSED = 0, NXUPDATE_POPUP_OPEN, NXUPDATE_POPUP_EXIT };
 typedef struct {
-    const char *title;   /* "Update available", "Updating...", "Updated", "Update failed" */
-    char text[160];      /* e.g. "Version v1.3.0 is available (you have v1.2.0)." */
-    const char *detail;  /* a second line (the releases URL) or "" */
-    const char *hint;    /* buttons, e.g. "A: Update now    B: Later", or "" */
-    int progress;        /* 0-100 while updating (draw a bar), else -1 */
+    const char *title;  /* "Update available", "Updating...", "Updated", "Update failed" */
+    char text[160];     /* e.g. "Version v1.3.0 is available (you have v1.2.0)." */
+    const char *detail; /* a second line (the releases URL) or "" */
+    const char *hint;   /* buttons, e.g. "A: Update now    B: Later", or "" */
+    int progress;       /* 0-100 while updating (draw a bar), else -1 */
 } nxupdate_popup;
 int NXUPDATE_Popup(uint32_t keys_down, nxupdate_popup *popup);
 

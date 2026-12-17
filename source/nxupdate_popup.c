@@ -18,8 +18,10 @@ int NXUPDATE_Popup(uint32_t down, nxupdate_popup *p)
     int result = NXUPDATE_POPUP_OPEN;
     switch (NXUPDATE_InstallState()) {
     case NXUPDATE_INSTALL_IDLE:
-        if (a && NXUPDATE_CanInstall()) NXUPDATE_Install();
-        else if (a || b) open = 0;
+        if (a && NXUPDATE_CanInstall())
+            NXUPDATE_Install();
+        else if (a || b)
+            open = 0;
         break;
     case NXUPDATE_INSTALL_DOWNLOADING:
     case NXUPDATE_INSTALL_EXTRACTING:

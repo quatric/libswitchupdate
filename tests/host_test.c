@@ -8,7 +8,13 @@
 #include "nxupdate_internal.h"
 
 static int failures;
-#define CHECK(c) do { if (!(c)) { printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c); failures++; } } while (0)
+#define CHECK(c)                                                                                                       \
+    do {                                                                                                               \
+        if (!(c)) {                                                                                                    \
+            printf("FAIL %s:%d %s\n", __FILE__, __LINE__, #c);                                                         \
+            failures++;                                                                                                \
+        }                                                                                                              \
+    } while (0)
 
 static int file_is(const char *path, const char *want)
 {
@@ -39,10 +45,11 @@ int main(int argc, char **argv)
     CHECK(NXUPDATE_CompareVersions("v2.0-beta", "2.0") == 0);
 
     char tag[48];
-    const char *json = "[{\"tag_name\":\"latest\",\"prerelease\":false},"
-                       "{\"tag_name\":\"v1.1.0\",\"draft\":false,\"prerelease\":false,\"body\":\"x \\\"tag_name\\\": \\\"v9\\\"\"},"
-                       "{\"tag_name\":\"v2.0.0\",\"prerelease\":true},"
-                       "{\"tag_name\":\"v1.0.0\",\"prerelease\":false}]";
+    const char *json =
+        "[{\"tag_name\":\"latest\",\"prerelease\":false},"
+        "{\"tag_name\":\"v1.1.0\",\"draft\":false,\"prerelease\":false,\"body\":\"x \\\"tag_name\\\": \\\"v9\\\"\"},"
+        "{\"tag_name\":\"v2.0.0\",\"prerelease\":true},"
+        "{\"tag_name\":\"v1.0.0\",\"prerelease\":false}]";
     CHECK(nxupdate_newest_tag(json, tag, sizeof tag) == 0);
     CHECK(!strcmp(tag, "v1.1.0"));
     CHECK(nxupdate_newest_tag("[]", tag, sizeof tag) < 0);
@@ -72,10 +79,14 @@ int main(int argc, char **argv)
     /* Unpack: only switch/<Name>/ lands in the app folder, nothing escapes it. */
     const char *zip = "build/test.zip";
     static const char *const entries[] = {
-        "README.md", "readme",
-        "switch/MyApp/MyApp.nro", "new nro",
-        "switch/MyApp/data/level1.bin", "level",
-        "switch/MyApp/../../escape.txt", "bad",
+        "README.md",
+        "readme",
+        "switch/MyApp/MyApp.nro",
+        "new nro",
+        "switch/MyApp/data/level1.bin",
+        "level",
+        "switch/MyApp/../../escape.txt",
+        "bad",
         NULL,
     };
     make_zip(zip, entries);
