@@ -12,7 +12,7 @@ typedef int (*nxupdate_sink)(void *ctx, const unsigned char *data, size_t len);
  * body size (-1 if unknown) before the first sink call. Returns 0 when the
  * whole body of a 200 reply was delivered. */
 int nxupdate_http_get(const char *url, const char *accept, nxupdate_sink sink, void (*on_length)(void *, long long),
-                        void *ctx, volatile int *cancel);
+                      void *ctx, volatile int *cancel);
 
 /* Highest numbered non-prerelease tag in a /releases reply. */
 int nxupdate_newest_tag(const char *json, char *out, size_t out_len);
@@ -30,8 +30,8 @@ int nxupdate_release_asset(const char *json, const char *tag, char *out, size_t 
  * so a failure leaves the installed app untouched. progress gets bytes written
  * so far and the total. Returns 0 on success; err gets a short reason. */
 int nxupdate_extract(const char *zip_path, const char *app_dir, const char *exe_name,
-                       void (*progress)(void *, unsigned long long, unsigned long long), void *ctx, char *err,
-                       size_t err_len);
+                     void (*progress)(void *, unsigned long long, unsigned long long), void *ctx, char *err,
+                     size_t err_len);
 
 /* The "switch/<Name>" folder name inside a zip, or "" if none. */
 int nxupdate_zip_app_name(const char *zip_path, char *out, size_t out_len);

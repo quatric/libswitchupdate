@@ -7,7 +7,7 @@
 #include <sys/stat.h>
 #include "nxupdate_internal.h"
 
-#define MAX_BODY    (512 * 1024)
+#define MAX_BODY       (512 * 1024)
 #define DOWNLOAD_SHARE 80 /* percent of the progress bar spent downloading */
 
 static volatile nxupdate_state state = NXUPDATE_IDLE;
@@ -50,7 +50,7 @@ static void *check_thread(void *arg)
     (void)arg;
     nxupdate_state result = NXUPDATE_FAILED;
     char tag[sizeof latest];
-    membuf_t body = { malloc(MAX_BODY + 1), 0 };
+    membuf_t body = {malloc(MAX_BODY + 1), 0};
 
     if (body.data && nxupdate_sys_net_up(&cancelled) == 0 && !cancelled) {
         char api[256];
@@ -109,7 +109,10 @@ static int file_sink(void *ctx, const unsigned char *data, size_t len)
     return 0;
 }
 
-static void on_length(void *ctx, long long len) { ((download_t *)ctx)->total = len; }
+static void on_length(void *ctx, long long len)
+{
+    ((download_t *)ctx)->total = len;
+}
 
 static void on_extract(void *ctx, unsigned long long done, unsigned long long total)
 {
@@ -161,7 +164,7 @@ static int install(void)
 
     int is_zip = has_ext(asset, ".zip");
     snprintf(tmp, 320, "%s/nxupdate-download.tmp", root);
-    download_t d = { fopen(tmp, "wb"), -1, 0 };
+    download_t d = {fopen(tmp, "wb"), -1, 0};
     if (!d.f) {
         free(tmp);
         return fail("cannot write to the SD card");
@@ -186,15 +189,17 @@ static int install(void)
 
     if (is_zip) {
         if (nxupdate_extract(tmp, install_dir, exe[0] ? exe : NULL, on_extract, NULL, install_error,
-                               sizeof install_error) < 0)
+                             sizeof install_error) < 0)
             goto out;
     } else {
         /* A bare .nro replaces the running file. */
         const char *ext = ".nro";
         char target[512];
         mkdir(install_dir, 0777);
-        if (exe[0] && has_ext(exe, ext)) snprintf(target, sizeof target, "%s/%s", install_dir, exe);
-        else snprintf(target, sizeof target, "%s/%s%s", install_dir, repo, ext);
+        if (exe[0] && has_ext(exe, ext))
+            snprintf(target, sizeof target, "%s/%s", install_dir, exe);
+        else
+            snprintf(target, sizeof target, "%s/%s%s", install_dir, repo, ext);
         if (nxupdate_replace(tmp, target) != 0) {
             fail("could not replace the app");
             goto out;
@@ -223,13 +228,20 @@ void NXUPDATE_SetAppPath(const char *path)
     if (!path || !strchr(path, '/') || path[strlen(path) - 1] == '/') return;
     /* Only the SD card is ours to write: not romfs:/ or a 3dslink-style path. */
     const char *sd = nxupdate_sys_sd_root();
-    if (!strncmp(path, "sdmc:/", 6)) snprintf(app_path, sizeof app_path, "%s%s", sd, path + 6);
-    else if (!strncmp(path, "sd:/", 4)) snprintf(app_path, sizeof app_path, "%s%s", sd, path + 4);
-    else if (path[0] == '/') snprintf(app_path, sizeof app_path, "%s%s", sd, path + 1);
-    else if (!strchr(path, ':')) snprintf(app_path, sizeof app_path, "%s%s", sd, path);
+    if (!strncmp(path, "sdmc:/", 6))
+        snprintf(app_path, sizeof app_path, "%s%s", sd, path + 6);
+    else if (!strncmp(path, "sd:/", 4))
+        snprintf(app_path, sizeof app_path, "%s%s", sd, path + 4);
+    else if (path[0] == '/')
+        snprintf(app_path, sizeof app_path, "%s%s", sd, path + 1);
+    else if (!strchr(path, ':'))
+        snprintf(app_path, sizeof app_path, "%s%s", sd, path);
 }
 
-int NXUPDATE_CanInstall(void) { return state == NXUPDATE_AVAILABLE && asset[0]; }
+int NXUPDATE_CanInstall(void)
+{
+    return state == NXUPDATE_AVAILABLE && asset[0];
+}
 
 int NXUPDATE_Install(void)
 {
@@ -248,14 +260,29 @@ int NXUPDATE_Install(void)
     return 0;
 }
 
-nxupdate_install_state NXUPDATE_InstallState(void) { return install_state; }
-int NXUPDATE_Progress(void) { return progress; }
-const char *NXUPDATE_InstallError(void) { return install_error; }
-const char *NXUPDATE_InstallDir(void) { return install_dir; }
+nxupdate_install_state NXUPDATE_InstallState(void)
+{
+    return install_state;
+}
+int NXUPDATE_Progress(void)
+{
+    return progress;
+}
+const char *NXUPDATE_InstallError(void)
+{
+    return install_error;
+}
+const char *NXUPDATE_InstallDir(void)
+{
+    return install_dir;
+}
 
 /* ── Shared ──────────────────────────────────────────────────────────────── */
 
-nxupdate_state NXUPDATE_State(void) { return state; }
+nxupdate_state NXUPDATE_State(void)
+{
+    return state;
+}
 
 nxupdate_state NXUPDATE_Wait(int timeout_ms)
 {
@@ -270,8 +297,7 @@ nxupdate_state NXUPDATE_Wait(int timeout_ms)
 void NXUPDATE_Cancel(void)
 {
     cancelled = 1;
-    if (install_state == NXUPDATE_INSTALL_IDLE &&
-        (state == NXUPDATE_CHECKING || state == NXUPDATE_AVAILABLE))
+    if (install_state == NXUPDATE_INSTALL_IDLE && (state == NXUPDATE_CHECKING || state == NXUPDATE_AVAILABLE))
         state = NXUPDATE_CANCELLED;
 }
 
@@ -282,7 +308,19 @@ int NXUPDATE_TakeNotice(void)
     return 1;
 }
 
-const char *NXUPDATE_Latest(void) { return latest; }
-const char *NXUPDATE_Current(void) { return current; }
-const char *NXUPDATE_Url(void) { return url; }
-const char *NXUPDATE_Message(void) { return message; }
+const char *NXUPDATE_Latest(void)
+{
+    return latest;
+}
+const char *NXUPDATE_Current(void)
+{
+    return current;
+}
+const char *NXUPDATE_Url(void)
+{
+    return url;
+}
+const char *NXUPDATE_Message(void)
+{
+    return message;
+}

@@ -24,11 +24,20 @@ unsigned long long nxupdate_sys_ms(void)
     return (unsigned long long)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
-void nxupdate_sys_sleep_ms(int ms) { usleep(ms * 1000); }
+void nxupdate_sys_sleep_ms(int ms)
+{
+    usleep(ms * 1000);
+}
 
-mbedtls_ms_time_t mbedtls_ms_time(void) { return (mbedtls_ms_time_t)nxupdate_sys_ms(); }
+mbedtls_ms_time_t mbedtls_ms_time(void)
+{
+    return (mbedtls_ms_time_t)nxupdate_sys_ms();
+}
 
-int nxupdate_sys_net_up(volatile int *cancel) { return *cancel ? -1 : 0; }
+int nxupdate_sys_net_up(volatile int *cancel)
+{
+    return *cancel ? -1 : 0;
+}
 void nxupdate_sys_net_down(void) {}
 
 int nxupdate_sys_entropy(void *data, unsigned char *out, size_t len, size_t *olen)
@@ -41,8 +50,14 @@ int nxupdate_sys_entropy(void *data, unsigned char *out, size_t len, size_t *ole
     return n == len ? 0 : -1;
 }
 
-int nxupdate_sys_release_file(const char *path) { (void)path; return -1; }
+int nxupdate_sys_release_file(const char *path)
+{
+    (void)path;
+    return -1;
+}
 
 /* Desktop stand-in for the SD card: build/sd. */
-const char *nxupdate_sys_sd_root(void) { return "build/sd/"; }
-
+const char *nxupdate_sys_sd_root(void)
+{
+    return "build/sd/";
+}
