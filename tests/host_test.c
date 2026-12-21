@@ -26,6 +26,12 @@ static int file_is(const char *path, const char *want)
     return !strcmp(got, want);
 }
 
+static int stop_at_last_file(void *ctx, unsigned long long done, unsigned long long total)
+{
+    (void)ctx;
+    return done == total;
+}
+
 static void make_zip(const char *zip, const char *const *entries)
 {
     mz_zip_archive zw;
@@ -103,6 +109,14 @@ int main(int argc, char **argv)
     CHECK(stat("build/sd/escape.txt", &st) != 0 && stat("build/escape.txt", &st) != 0);
     CHECK(stat("build/sd/switch/MyApp/MyApp.nro.wutmp", &st) != 0);
     CHECK(nxupdate_extract("build/missing.zip", "build/sd/switch/MyApp", NULL, NULL, NULL, err, sizeof err) < 0);
+
+    /* Cancelled while unpacking the last file: nothing is replaced and nothing is left behind. */
+    system("echo old > build/sd/switch/MyApp/MyApp.nro && rm build/sd/switch/MyApp/data/level1.bin");
+    CHECK(nxupdate_extract(zip, "build/sd/switch/MyApp", "MyApp.nro", stop_at_last_file, NULL, err, sizeof err) < 0);
+    CHECK(file_is("build/sd/switch/MyApp/MyApp.nro", "old\n"));
+    CHECK(stat("build/sd/switch/MyApp/MyApp.nro.wutmp", &st) != 0);
+    CHECK(stat("build/sd/switch/MyApp/data/level1.bin", &st) != 0);
+    CHECK(stat("build/sd/switch/MyApp/data/level1.bin.wutmp", &st) != 0);
 
     /* A copy kept straight in sdmc:/switch under another name is updated under that name. */
     system("rm -rf build/sd && mkdir -p build/sd/switch && echo old > build/sd/switch/Mine.nro");

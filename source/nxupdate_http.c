@@ -258,7 +258,7 @@ int nxupdate_http_get(const char *start_url, const char *accept, nxupdate_sink s
         long long length = -1;
         location[0] = 0;
         if (req >= URL_MAX || conn_write(c, line, req) < 0 || conn_line(c, line, URL_MAX) < 0 ||
-            strncmp(line, "HTTP/1.", 7) || (status = atoi(line + 9)) < 100) {
+            strncmp(line, "HTTP/1.", 7) || strlen(line) < 12 || (status = atoi(line + 9)) < 100) {
             conn_close(c);
             break;
         }
